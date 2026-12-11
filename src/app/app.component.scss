@@ -1,0 +1,75 @@
+.intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at top, #fff6f2 0%, #f5e6df 100%);
+  opacity: 1;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  pointer-events: none;
+
+  &.is-fading {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+.macos-hello-svg {
+  width: min(92vw, 580px);
+  height: auto;
+  overflow: visible;
+}
+
+.write-path {
+  stroke: var(--ion-color-primary, #c85a32);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  opacity: 0;
+}
+
+.word-ciao {
+  animation: drawStroke 0.85s cubic-bezier(0.25, 0.1, 0.25, 1) 0.3s forwards;
+}
+
+.write-dot {
+  fill: var(--ion-color-primary, #c85a32);
+  opacity: 0;
+  transform-origin: 171px 78px;
+  transform: scale(0);
+  animation: popDot 0.16s ease-out 0.98s forwards;
+}
+
+.word-anna {
+  animation: drawStroke 0.95s cubic-bezier(0.25, 0.1, 0.25, 1) 1.08s forwards;
+}
+
+@keyframes drawStroke {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1200;
+  }
+  4% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes popDot {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

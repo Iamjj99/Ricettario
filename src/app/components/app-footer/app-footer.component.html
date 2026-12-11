@@ -1,0 +1,17 @@
+<ion-footer>
+  <ion-toolbar [class.dark-bg]="activeDark">
+    <ion-buttons class="ion-justify-content-around" style="width: 100%;">
+      <ion-button fill="clear" (click)="goHome()" aria-label="Home">
+        <ion-icon slot="icon-only" name="home"></ion-icon>
+      </ion-button>
+
+      <ion-button fill="clear" (click)="goFavorites()" aria-label="Preferiti">
+        <ion-icon slot="icon-only" name="heart"></ion-icon>
+      </ion-button>
+
+      <ion-button fill="clear" (click)="goVeganIdeas()" aria-label="Impostazioni">
+        <ion-icon slot="icon-only" name="leaf"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-footer>

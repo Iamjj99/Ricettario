@@ -1,0 +1,7 @@
+{
+  "name": "ricettario-nuovo",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

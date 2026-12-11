@@ -1,0 +1,64 @@
+ion-content {
+  --page-bg: #fbf8f3;
+  --page-text: #1f1d1b;
+  --surface-bg: #ffffff;
+  --surface-border: #e8e0d5;
+  --muted-text: #635c54;
+  --accent-primary: #c65a3a;
+  --accent-secondary: #5f8a6e;
+
+  --background: var(--page-bg);
+  --color: var(--page-text);
+
+  ion-list {
+    background: transparent;
+  }
+
+  ion-item {
+    --background: var(--surface-bg);
+    --color: var(--page-text);
+    --border-color: var(--surface-border);
+  }
+
+  h2, h3, p, li {
+    color: inherit;
+  }
+
+  ion-item ion-button {
+    --color: var(--accent-secondary);
+    font-size: 15px;
+  }
+}
+
+ion-content.dark-bg {
+  --page-bg: #161514;
+  --page-text: #f5f2ed;
+  --surface-bg: #22201e;
+  --surface-border: #36322e;
+  --muted-text: #b8afa4;
+  --accent-primary: #e07250;
+  --accent-secondary: #7eb08e;
+}
+
+ion-toolbar {
+  --background: #fbf8f3;
+  --color: #1f1d1b;
+  background: #fbf8f3;
+  color: #1f1d1b;
+}
+
+ion-toolbar ion-icon {
+  color: #c65a3a;
+  font-size: 22px;
+}
+
+ion-toolbar.dark-bg {
+  --background: #22201e;
+  --color: #f5f2ed;
+  background: #22201e;
+  color: #f5f2ed;
+}
+
+ion-toolbar.dark-bg ion-icon {
+  color: #e07250;
+}

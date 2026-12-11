@@ -1,0 +1,105 @@
+<ion-header>
+  <ion-toolbar [class.dark-bg]="themeService.isDark$ | async">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Preferiti</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding" [class.dark-bg]="themeService.isDark$ | async">
+  <ng-container *ngIf="favoriteRecipes$ | async as favs">
+    <ion-list *ngIf="favs.length > 0; else noFavs">
+      <ion-item *ngFor="let recipe of favs">
+        <ion-label>
+          <h2>{{ recipe.title }}</h2>
+          <p>{{ recipe.category }} · {{ recipe.prepTimeMinutes }} min</p>
+        </ion-label>
+        <ion-button
+          slot="end"
+          fill="clear"
+          aria-label="Rimuovi dai preferiti"
+          (click)="toggleFavorite(recipe.id)"
+        >
+          ★
+        </ion-button>
+        <ion-button
+        slot="end"
+        fill="clear"
+        aria-label="Modifica ricetta"
+        (click)="openEditModal($event, recipe)"
+      >
+        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+      </ion-button>
+
+      <!-- <ion-button
+        slot="end"
+        fill="clear"
+        color="danger"
+        aria-label="Elimina ricetta"
+        (click)="deleteRecipe($event, recipe.id)"
+      >
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button> -->
+      </ion-item>
+    </ion-list>
+
+    <ng-template #noFavs>
+      <p>Non hai ancora ricette salvate tra i preferiti.</p>
+    </ng-template>
+  </ng-container>
+
+   <ion-modal [isOpen]="isAddModalOpen" (didDismiss)="closeAddModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar [class.dark-bg]="themeService.isDark$ | async">
+          <ion-title>{{ editingRecipeId !== null ? 'Modifica ricetta' : 'Nuova ricetta' }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button fill="clear" (click)="closeAddModal()">Chiudi</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding" [class.dark-bg]="themeService.isDark$ | async">
+        <ion-item>
+          <ion-label position="stacked">Titolo</ion-label>
+          <ion-input [(ngModel)]="newTitle" placeholder="Es. Torta di mele"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Categoria</ion-label>
+          <ion-input [(ngModel)]="newCategory" placeholder="Es. Dolci"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Tempo di preparazione (minuti)</ion-label>
+          <ion-input type="number" [(ngModel)]="newPrepTime"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Ingredienti (uno per riga)</ion-label>
+          <ion-textarea
+            rows="4"
+            [(ngModel)]="newIngredientsText"
+            placeholder="200g farina&#10;3 uova"
+          ></ion-textarea>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Preparazione (uno step per riga)</ion-label>
+          <ion-textarea
+            rows="4"
+            [(ngModel)]="newStepsText"
+            placeholder="Mescola gli ingredienti&#10;Inforna a 180°C per 35 min"
+          ></ion-textarea>
+        </ion-item>
+
+        <ion-button expand="block" class="ion-margin-top" (click)="saveNewRecipe()">
+          {{ editingRecipeId !== null ? 'Salva modifiche' : 'Salva ricetta' }}
+        </ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>
+
+<app-app-footer [isDark]="(themeService.isDark$ | async) ?? false"></app-app-footer>

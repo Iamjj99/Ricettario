@@ -1,0 +1,22 @@
+ion-toolbar {
+  --background: #fbf8f3;
+  --color: #1f1d1b;
+  background: #fbf8f3;
+  color: #1f1d1b;
+}
+
+ion-toolbar ion-icon {
+  color: #c65a3a;
+  font-size: 22px;
+}
+
+ion-toolbar.dark-bg {
+  --background: #22201e;
+  --color: #f5f2ed;
+  background: #22201e;
+  color: #f5f2ed;
+}
+
+ion-toolbar.dark-bg ion-icon {
+  color: #e07250;
+}
