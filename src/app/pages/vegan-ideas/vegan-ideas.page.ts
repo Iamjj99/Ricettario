@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
@@ -80,7 +80,8 @@ export class VeganIdeasPage implements OnInit, OnDestroy {
     private recipeService: RecipeService,
     public themeService: ThemeService,
     private router: Router,
-    private toastCtrl: ToastController
+    private toastCtrl: ToastController,
+    private cdr: ChangeDetectorRef
   ) {}
 
   get otherIdeas(): VeganIdea[] {
@@ -91,6 +92,32 @@ export class VeganIdeasPage implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.loadIdeas();
+
+    const recipes$ = (this.recipeService as unknown as { recipes$?: Observable<Recipe[]> }).recipes$;
+    if (recipes$) {
+      this.recipesSub = recipes$.subscribe((recipes) => {
+        this.existingTitles = new Set(
+          (recipes ?? []).map((r) => this.normalizeTitle(r.title))
+        );
+        this.cdr.detectChanges();
+      });
+    }
+  }
+
+  ionViewWillEnter(): void {
+    if (this.ideas.length === 0) {
+      this.loadIdeas();
+    } else {
+      this.cdr.detectChanges();
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.recipesSub?.unsubscribe();
+  }
+
+  private loadIdeas(): void {
     this.http
       .get<VeganIdea[]>('assets/vegan-ideas.json')
       .pipe(catchError(() => of(this.fallbackIdeas)))
@@ -99,20 +126,8 @@ export class VeganIdeasPage implements OnInit, OnDestroy {
         this.ideas = list;
         const dayIndex = this.getDayOfYearIndex() % list.length;
         this.ideaOfTheDay = list[dayIndex];
+        this.cdr.detectChanges();
       });
-
-    const recipes$ = (this.recipeService as unknown as { recipes$?: Observable<Recipe[]> }).recipes$;
-    if (recipes$) {
-      this.recipesSub = recipes$.subscribe((recipes) => {
-        this.existingTitles = new Set(
-          (recipes ?? []).map((r) => this.normalizeTitle(r.title))
-        );
-      });
-    }
-  }
-
-  ngOnDestroy(): void {
-    this.recipesSub?.unsubscribe();
   }
 
   openPreview(idea: VeganIdea): void {
@@ -159,6 +174,7 @@ export class VeganIdeasPage implements OnInit, OnDestroy {
       await toast.present();
     } finally {
       this.isSaving = false;
+      this.cdr.detectChanges();
     }
   }
 
