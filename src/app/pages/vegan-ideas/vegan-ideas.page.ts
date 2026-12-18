@@ -1,7 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { Recipe } from '../../models/recipe.model';
 import { RecipeService } from '../../services/recipe.service';
 import { ThemeService } from '../../services/theme.service';
@@ -28,7 +30,7 @@ export class VeganIdeasPage implements OnInit, OnDestroy {
     return this.themeService.isDark;
   }
 
-  readonly ideas: VeganIdea[] = [
+  private readonly fallbackIdeas: VeganIdea[] = [
     {
       id: 'ceci-limone',
       title: 'Ceci croccanti, avocado e limone',
@@ -64,6 +66,7 @@ export class VeganIdeasPage implements OnInit, OnDestroy {
     },
   ];
 
+  ideas: VeganIdea[] = [];
   ideaOfTheDay: VeganIdea | null = null;
   previewIdea: VeganIdea | null = null;
   isPreviewOpen = false;
@@ -73,17 +76,30 @@ export class VeganIdeasPage implements OnInit, OnDestroy {
   private recipesSub?: Subscription;
 
   constructor(
+    private http: HttpClient,
     private recipeService: RecipeService,
     public themeService: ThemeService,
     private router: Router,
     private toastCtrl: ToastController
   ) {}
 
-  ngOnInit(): void {
-    if (this.ideas.length > 0) {
-      const dayIndex = this.getDayOfYearIndex() % this.ideas.length;
-      this.ideaOfTheDay = this.ideas[dayIndex];
+  get otherIdeas(): VeganIdea[] {
+    if (!this.ideaOfTheDay) {
+      return this.ideas;
     }
+    return this.ideas.filter((idea) => idea.id !== this.ideaOfTheDay!.id);
+  }
+
+  ngOnInit(): void {
+    this.http
+      .get<VeganIdea[]>('assets/vegan-ideas.json')
+      .pipe(catchError(() => of(this.fallbackIdeas)))
+      .subscribe((data) => {
+        const list = data?.length ? data : this.fallbackIdeas;
+        this.ideas = list;
+        const dayIndex = this.getDayOfYearIndex() % list.length;
+        this.ideaOfTheDay = list[dayIndex];
+      });
 
     const recipes$ = (this.recipeService as unknown as { recipes$?: Observable<Recipe[]> }).recipes$;
     if (recipes$) {
