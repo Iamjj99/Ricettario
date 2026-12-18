@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { Recipe } from '../models/recipe.model';
 import { RecipeService } from '../services/recipe.service';
 import { ThemeService } from '../services/theme.service';
+import { ToastController } from '@ionic/angular';
 
 export interface RecipeGroup {
   letter: string;
@@ -25,6 +26,7 @@ export class HomePage implements OnInit, OnDestroy {
   newPrepTime = 20;
   newIngredientsText = '';
   newStepsText = '';
+  
 
   recipes: Recipe[] = [];
   searchQuery = '';
@@ -37,7 +39,8 @@ export class HomePage implements OnInit, OnDestroy {
     private router: Router,
     public themeService: ThemeService,
     private alertController: AlertController,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private toastCtrl: ToastController
   ) {}
 
   get isDarkBackground(): boolean {
@@ -74,7 +77,8 @@ export class HomePage implements OnInit, OnDestroy {
     this.resetForm();
   }
 
-  saveNewRecipe(): void {
+  async saveNewRecipe() {
+    const isEditing = this.editingRecipeId !== null;
     const title = this.newTitle.trim();
     if (!title) {
       return;
@@ -114,6 +118,16 @@ export class HomePage implements OnInit, OnDestroy {
     }
 
     this.closeAddModal();
+
+    const toast = await this.toastCtrl.create({
+    message: isEditing ? 'Ricetta aggiornata con successo!' : 'Nuova ricetta creata!',
+    duration: 2200,
+    position: 'top',
+    icon: 'checkmark-circle-outline',
+    cssClass: 'toast-success-green'
+  });
+
+  await toast.present();
   }
 
   get filteredRecipes(): Recipe[] {

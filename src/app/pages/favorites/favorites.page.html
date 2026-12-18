@@ -1,7 +1,9 @@
 <ion-header>
   <ion-toolbar [class.dark-bg]="themeService.isDark$ | async">
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home"></ion-back-button>
+      <ion-button (click)="indietro()" aria-label="Indietro">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
     </ion-buttons>
     <ion-title>Preferiti</ion-title>
   </ion-toolbar>
@@ -21,8 +23,12 @@
           aria-label="Rimuovi dai preferiti"
           (click)="toggleFavorite(recipe.id)"
         >
-          ★
+          <ion-icon
+    slot="icon-only"
+    name="heart"
+  ></ion-icon>
         </ion-button>
+        
         <ion-button
         slot="end"
         fill="clear"

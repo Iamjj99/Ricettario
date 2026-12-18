@@ -77,6 +77,8 @@ export class FavoritesPage implements OnInit, OnDestroy {
     this.router.navigate(['/favorites']);
   }
 
+  indietro(): void { this.router.navigate(['/home'])};
+
   closeAddModal(): void {
     this.isAddModalOpen = false;
     this.editingRecipeId = null;

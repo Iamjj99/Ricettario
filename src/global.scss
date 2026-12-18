@@ -35,3 +35,22 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import "@ionic/angular/css/palettes/dark.system.css";
+
+:root {
+  --ion-font-family: 'DM Sans', sans-serif;
+}
+
+body {
+  font-family: var(--ion-font-family);
+}
+
+ion-toast.toast-success-green {
+  --background: var(--ion-color-primary, #2e7d32);
+  --color: #ffffff;
+  --border-radius: 12px;
+  --box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+ion-toast.toast-success-green::part(icon) {
+  color: #ffffff;
+}

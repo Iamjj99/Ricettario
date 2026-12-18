@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { ToastController } from '@ionic/angular';
+import { Observable, Subscription } from 'rxjs';
 import { Recipe } from '../../models/recipe.model';
 import { RecipeService } from '../../services/recipe.service';
 import { ThemeService } from '../../services/theme.service';
@@ -14,19 +15,18 @@ export interface VeganIdea {
   steps: string[];
 }
 
-
 @Component({
   selector: 'app-vegan-ideas',
   templateUrl: './vegan-ideas.page.html',
   styleUrls: ['./vegan-ideas.page.scss'],
   standalone: false,
 })
-export class VeganIdeasPage {
+export class VeganIdeasPage implements OnInit, OnDestroy {
   isDark$: Observable<boolean> = this.themeService.isDark$;
 
   get isDarkBackground(): boolean {
-  return this.themeService.isDark;
-}
+    return this.themeService.isDark;
+  }
 
   readonly ideas: VeganIdea[] = [
     {
@@ -64,25 +64,100 @@ export class VeganIdeasPage {
     },
   ];
 
+  ideaOfTheDay: VeganIdea | null = null;
+  previewIdea: VeganIdea | null = null;
+  isPreviewOpen = false;
+  isSaving = false;
+
+  private existingTitles = new Set<string>();
+  private recipesSub?: Subscription;
+
   constructor(
     private recipeService: RecipeService,
     public themeService: ThemeService,
-    private router: Router
+    private router: Router,
+    private toastCtrl: ToastController
   ) {}
 
+  ngOnInit(): void {
+    if (this.ideas.length > 0) {
+      const dayIndex = this.getDayOfYearIndex() % this.ideas.length;
+      this.ideaOfTheDay = this.ideas[dayIndex];
+    }
+
+    const recipes$ = (this.recipeService as unknown as { recipes$?: Observable<Recipe[]> }).recipes$;
+    if (recipes$) {
+      this.recipesSub = recipes$.subscribe((recipes) => {
+        this.existingTitles = new Set(
+          (recipes ?? []).map((r) => this.normalizeTitle(r.title))
+        );
+      });
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.recipesSub?.unsubscribe();
+  }
+
+  openPreview(idea: VeganIdea): void {
+    this.previewIdea = idea;
+    this.isPreviewOpen = true;
+  }
+
+  closePreview(): void {
+    this.isPreviewOpen = false;
+    this.previewIdea = null;
+  }
+
+  isAlreadySaved(idea: VeganIdea): boolean {
+    return this.existingTitles.has(this.normalizeTitle(idea.title));
+  }
+
   async addIdeaToRecipes(idea: VeganIdea): Promise<void> {
-    const newRecipe: Omit<Recipe, 'id'> = {
-      title: idea.title,
-      category: idea.category,
-      prepTimeMinutes: idea.prepTimeMinutes,
-      ingredients: idea.ingredients,
-      steps: idea.steps,
-      favorite: false,
-    };
-    await this.recipeService.addRecipe(newRecipe);
+    if (this.isSaving || this.isAlreadySaved(idea)) {
+      return;
+    }
+
+    this.isSaving = true;
+    try {
+      const newRecipe: Omit<Recipe, 'id'> = {
+        title: idea.title,
+        category: idea.category,
+        prepTimeMinutes: idea.prepTimeMinutes,
+        ingredients: [...idea.ingredients],
+        steps: [...idea.steps],
+        favorite: false,
+      };
+
+      await this.recipeService.addRecipe(newRecipe);
+      this.existingTitles.add(this.normalizeTitle(idea.title));
+      this.closePreview();
+
+      const toast = await this.toastCtrl.create({
+        message: 'Idea aggiunta alle tue ricette!',
+        duration: 2200,
+        position: 'bottom',
+        icon: 'checkmark-circle-outline',
+        cssClass: 'toast-success-green',
+      });
+      await toast.present();
+    } finally {
+      this.isSaving = false;
+    }
   }
 
   openFavoritesPage(): void {
     this.router.navigate(['/favorites']);
+  }
+
+  private getDayOfYearIndex(): number {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    const diff = now.getTime() - start.getTime();
+    return Math.floor(diff / (1000 * 60 * 60 * 24));
+  }
+
+  private normalizeTitle(title: string): string {
+    return title.trim().toLowerCase();
   }
 }

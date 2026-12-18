@@ -24,7 +24,8 @@
 }
 
 .write-path {
-  stroke: var(--ion-color-primary, #c85a32);
+  // stroke: var(--ion-color-primary, #c85a32);
+  stroke: blue;
   stroke-width: 7;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -38,7 +39,8 @@
 }
 
 .write-dot {
-  fill: var(--ion-color-primary, #c85a32);
+  // fill: var(--ion-color-primary, #c85a32);
+  fill: blue;
   opacity: 0;
   transform-origin: 171px 78px;
   transform: scale(0);

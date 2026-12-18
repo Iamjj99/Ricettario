@@ -5,6 +5,32 @@
 </ion-header>
 
 <ion-content class="ion-padding" [class.dark-bg]="isDarkBackground">
+  <ion-card *ngIf="ideaOfTheDay as daily" class="ion-margin-bottom">
+    <ion-card-header>
+      <ion-card-subtitle>Idea del giorno</ion-card-subtitle>
+      <ion-card-title>{{ daily.title }}</ion-card-title>
+      <ion-card-subtitle>{{ daily.category }} · {{ daily.prepTimeMinutes }} min</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <p><strong>Ingredienti:</strong> {{ daily.ingredients.join(', ') }}</p>
+
+      <div class="ion-margin-top">
+        <ion-button size="small" (click)="openPreview(daily)">
+          Anteprima ricetta
+        </ion-button>
+        <ion-button
+          size="small"
+          fill="outline"
+          [disabled]="isSaving || isAlreadySaved(daily)"
+          (click)="addIdeaToRecipes(daily)"
+        >
+          {{ isAlreadySaved(daily) ? 'Già salvata' : 'Salva nelle mie ricette' }}
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
   <ion-card *ngFor="let idea of ideas" class="ion-margin-bottom">
     <ion-card-header>
       <ion-card-title>{{ idea.title }}</ion-card-title>
@@ -19,12 +45,61 @@
         size="small"
         fill="outline"
         class="ion-margin-top"
+        (click)="openPreview(idea)"
+      >
+        Anteprima
+      </ion-button>
+
+      <ion-button
+        size="small"
+        fill="clear"
+        class="ion-margin-top"
+        [disabled]="isSaving || isAlreadySaved(idea)"
         (click)="addIdeaToRecipes(idea)"
       >
-        Salva nelle mie ricette
+        {{ isAlreadySaved(idea) ? 'Già salvata' : 'Salva nelle mie ricette' }}
       </ion-button>
     </ion-card-content>
   </ion-card>
+
+  <ion-modal [isOpen]="isPreviewOpen" (didDismiss)="closePreview()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar [class.dark-bg]="isDarkBackground">
+          <ion-title>Anteprima ricetta</ion-title>
+          <ion-buttons slot="end">
+            <ion-button fill="clear" (click)="closePreview()">
+              <ion-icon slot="icon-only" name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding" [class.dark-bg]="isDarkBackground" *ngIf="previewIdea as idea">
+        <h2>{{ idea.title }}</h2>
+        <p>{{ idea.category }} · {{ idea.prepTimeMinutes }} min</p>
+
+        <h3>Ingredienti</h3>
+        <ul>
+          <li *ngFor="let ing of idea.ingredients">{{ ing }}</li>
+        </ul>
+
+        <h3>Preparazione</h3>
+        <ol>
+          <li *ngFor="let step of idea.steps">{{ step }}</li>
+        </ol>
+
+        <ion-button
+          expand="block"
+          class="ion-margin-top"
+          [disabled]="isSaving || isAlreadySaved(idea)"
+          (click)="addIdeaToRecipes(idea)"
+        >
+          {{ isAlreadySaved(idea) ? 'Già nelle tue ricette' : 'Aggiungi alle mie ricette' }}
+        </ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>
 
 <app-app-footer [isDark]="isDarkBackground"></app-app-footer>

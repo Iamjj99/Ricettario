@@ -25,7 +25,7 @@ ion-content {
   }
 
   ion-item ion-button {
-    --color: var(--accent-secondary);
+    --color: var(---ion-color-primary);
     font-size: 15px;
   }
 }
@@ -48,7 +48,7 @@ ion-toolbar {
 }
 
 ion-toolbar ion-icon {
-  color: #c65a3a;
+  color: var(--ion-color-primary);
   font-size: 22px;
 }
 
@@ -60,5 +60,5 @@ ion-toolbar.dark-bg {
 }
 
 ion-toolbar.dark-bg ion-icon {
-  color: #e07250;
+  color:var(--ion-color-primary);
 }
